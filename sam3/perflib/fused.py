@@ -12,6 +12,7 @@ def addmm_act(activation, linear, mat1):
         raise ValueError("Expected grad to be disabled.")
     bias = linear.bias.detach()
     weight = linear.weight.detach()
+    mat1_dtype = mat1.dtype
     mat1_flat = mat1.view(-1, mat1.shape[-1])
 
     if not torch.cuda.is_available():
@@ -37,8 +38,12 @@ def addmm_act(activation, linear, mat1):
     mat2 = weight.to(torch.bfloat16)
     if activation in [torch.nn.functional.relu, torch.nn.ReLU]:
         y = addmm_act_op(self, mat1_flat, mat2.t(), beta=1, alpha=1, use_gelu=False)
+        if not mat2.requires_grad: 
+            y = y.to(mat1_dtype)
         return y.view(mat1.shape[:-1] + (y.shape[-1],))
     if activation in [torch.nn.functional.gelu, torch.nn.GELU]:
         y = addmm_act_op(self, mat1_flat, mat2.t(), beta=1, alpha=1, use_gelu=True)
+        if not mat2.requires_grad:
+            y = y.to(mat1_dtype)
         return y.view(mat1.shape[:-1] + (y.shape[-1],))
     raise ValueError(f"Unexpected activation {activation}")

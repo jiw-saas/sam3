@@ -356,6 +356,12 @@ class TransformerDecoder(nn.Module):
             assert coords_h.shape == (H,)
             assert coords_w.shape == (W,)
 
+        if not coords_h.device == boxes_xyxy.device:
+            coords_h = coords_h.to(boxes_xyxy.device)
+
+        if not coords_w.device == boxes_xyxy.device:
+            coords_w = coords_w.to(boxes_xyxy.device)
+            
         deltas_y = coords_h.view(1, -1, 1) - boxes_xyxy.reshape(-1, 1, 4)[:, :, 1:4:2]
         deltas_y = deltas_y.view(bs, num_queries, -1, 2)
         deltas_x = coords_w.view(1, -1, 1) - boxes_xyxy.reshape(-1, 1, 4)[:, :, 0:3:2]
